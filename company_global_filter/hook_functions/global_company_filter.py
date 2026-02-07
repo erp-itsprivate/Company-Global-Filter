@@ -53,6 +53,7 @@ def get_permission_query_conditions(user, doctype=None):
 			"Customize Form",
 			"Property Setter",
 			"Custom Field",
+			"Ameen Integration"
 		]
 
 		if doctype in system_doctypes:
