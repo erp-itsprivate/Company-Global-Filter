@@ -5,9 +5,11 @@ from frappe.desk.search import search_link
 
 @frappe.whitelist()
 def get_company_list():
-	companies = search_link(txt="", doctype="Company", reference_doctype="", page_length=100000)
-	company_names = [c.get("value") for c in companies]
-	return company_names
+	 
+		companies = search_link(txt="", doctype="Company", reference_doctype="", page_length=100000)
+		company_names = [c.get("value") for c in companies]
+		 
+		return company_names
 
 
 def get_permission_query_conditions(user, doctype=None):
@@ -15,9 +17,12 @@ def get_permission_query_conditions(user, doctype=None):
 	Apply global company filter to all doctypes that have a company field
 	This function is called by Frappe's permission system
 	"""
+	
 	try:
+
 		# Handle both calling patterns
 		if doctype is None:
+			
 			return ""
 
 		# Skip system/core doctypes to avoid boot issues
@@ -53,36 +58,43 @@ def get_permission_query_conditions(user, doctype=None):
 			"Customize Form",
 			"Property Setter",
 			"Custom Field",
-			"Ameen Integration"
+			"Ameen Integration",
+			"PBX Paths",
+			"PBX Trunks"
 		]
 
 		if doctype in system_doctypes:
+			
 			return ""
 
 		# Check if session is available (avoid boot errors)
 		if not hasattr(frappe, "session") or not frappe.session:
+			
 			return ""
 
 		# Check if database is available
 		if not hasattr(frappe, "db") or not frappe.db:
+			
 			return ""
 
 		# Get user's selected/default company
 		user_company = get_user_company()
 
 		if not user_company:
+			
 			return ""
 
 		# Check if this doctype has a company field
 		company_field_name = get_company_field_name(doctype)
 
 		if not company_field_name:
+			
 			return ""
 
 		# Return the condition to filter by company
 		# Use a more robust approach to avoid SQL syntax issues
 		condition = f"`tab{doctype}`.`{company_field_name}` = {frappe.db.escape(user_company)}"
-
+		
 		return condition
 
 	except Exception:
@@ -92,15 +104,16 @@ def get_permission_query_conditions(user, doctype=None):
 
 def get_user_company():
 	"""Get user's selected company from session or default"""
+	
 	try:
 		# Check if session is available
-		if not hasattr(frappe, "session") or not frappe.session:
+		
+		if not hasattr(frappe, "session") or not frappe.session:			
 			return None
 
 		# First check if user has selected a company in session
 		selected_company = frappe.session.get("selected_company")
-
-		if selected_company:
+		if selected_company:			
 			return selected_company
 
 		# Check if defaults module is available
@@ -109,17 +122,18 @@ def get_user_company():
 
 		# Fallback to user's default company
 		default_company = frappe.defaults.get_user_default("Company")
-
-		if default_company:
+		if default_company:			
 			return default_company
 
+		user_permissions=frappe.get_all('User Permission',filters=[['user','=',frappe.session.user],['allow','=','Company'],['is_default','=',1]],fields=['for_value'])
+		if len(user_permissions)==1:
+			return user_permissions[0].for_value
 		# If no default, get first available company user has access to
-		if hasattr(frappe, "get_list"):
-			companies = frappe.get_list("Company", fields=["name"], limit=1)
-
-			if companies:
+		if hasattr(frappe, "get_list"):			
+			companies = frappe.get_list("Company", fields=["name"], limit=1)	
+			if companies:				
 				return companies[0].name
-
+		
 		return None
 
 	except Exception:

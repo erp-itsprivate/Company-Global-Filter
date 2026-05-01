@@ -10,17 +10,22 @@ def getdoc(doctype, name, user=None, for_edit=False):
 	"""
 	Extended getdoc method that applies company filtering
 	"""
+	
 	try:
 		# Get user's company
+		
 		user_company = get_user_company()
-
+		
+		
 		# If no user company, proceed with original getdoc
 		if not user_company:
+			
 			return frappe_getdoc(doctype, name)
 
 		# Skip company filtering for these doctypes
 		ignore_tables = ["Company", "User", "Module Def"]
 		if doctype in ignore_tables:
+	
 			return frappe_getdoc(doctype, name)
 
 		# Check if doctype has company or custom_company field
@@ -30,6 +35,7 @@ def getdoc(doctype, name, user=None, for_edit=False):
 
 		# If neither company field exists, proceed with original getdoc
 		if not has_company_field and not has_custom_company_field:
+			
 			return frappe_getdoc(doctype, name)
 
 		# Get the document
@@ -49,12 +55,15 @@ def getdoc(doctype, name, user=None, for_edit=False):
 			)
 
 			# If company matches or document has no company, proceed with original getdoc
+		
 		return frappe_getdoc(doctype, name)
 
 	except frappe.PermissionError:
 		# Re-raise permission errors
+		
 		raise
 	except Exception:
+		
 		frappe.log_error("Error in getdoc", "GetDoc Error")
 		# Fallback to original getdoc on any other error
 		return frappe_getdoc(doctype, name)
